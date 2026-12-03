@@ -107,7 +107,7 @@
   <div style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);border-radius:10px;padding:7px 14px;margin-bottom:16px;display:inline-block;">💡 Click any pool dot, check card, or table row below to load its live 24h OHLCV &amp; IL Curve</div>
 
   <!-- INTERACTIVE LP + EXECUTION WORKBENCH -->
-  <div class="grid-2">
+  <div id="workbench-top" class="grid-2">
     <div class="card">
       <h2><span>LP Position Planner &amp; IL Curve</span><span id="sel-pool-name" style="color:#fff;">Select a pool below</span></h2>
       <div class="controls">
@@ -486,7 +486,10 @@ async function selectPool(idx, notify = false) {
   selectedPool = allPools[idx];
   renderPoolTable();
   document.getElementById('sel-pool-name').textContent = `${selectedPool.name} (${selectedPool.dex})`;
-  if (notify) showToast(`✓ Loaded ${selectedPool.name} (${selectedPool.dex}) — 24h OHLCV & IL Curve`);
+  if (notify) {
+    showToast(`✓ Loaded ${selectedPool.name} (${selectedPool.dex}) — 24h OHLCV & IL Curve`);
+    document.getElementById('workbench-top').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   recalcAll();
   const r = await fetch('/api/lpdesk/ohlcv?pool_address=' + encodeURIComponent(selectedPool.pool_address));
   selectedOhlcv = await r.json();
