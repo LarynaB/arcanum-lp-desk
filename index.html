@@ -33,6 +33,9 @@
   .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
   label.ctl { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
   input[type="number"], select { background:#070c17; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-size:13px; font-weight:700; min-width:115px; }
+  input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { opacity: 1; height: 24px; cursor: pointer; }
+  .toast { position:fixed; bottom:24px; right:24px; background:#0d1526; color:#34d399; border:1px solid rgba(52,211,153,.55); box-shadow:0 12px 32px rgba(0,0,0,.6); padding:11px 16px; border-radius:12px; font-size:13px; font-weight:700; z-index:9999; opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .2s, transform .2s; }
+  .toast.show { opacity:1; transform:translateY(0); }
   input[type="range"] { accent-color:var(--accent); width:100%; cursor:pointer; }
   button { background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:7px 13px; font-weight:700; font-size:12.5px; cursor:pointer; }
   button.primary { background:var(--gold); color:#020617; border-color:var(--gold); }
@@ -227,6 +230,7 @@
     Arcanum Fleet · CoinGecko API × Superteam Solana "Long Tail" Hackathon (Trading &amp; Financial Markets Track) · <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by CoinGecko API</a> · Information only, not financial advice.
   </footer>
 </div>
+<div id="toast" class="toast"></div>
 
 <script>
 const fmtUsd = (n) => {
@@ -446,11 +450,20 @@ function renderTelegramPreview() {
   `;
 }
 
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
 function copyTgPayload() {
   const p = scoredPools[tgSelectedIdx];
   if (!p) return;
   const payload = { chat_id: "<TELEGRAM_CHAT_ID>", parse_mode: "HTML", text: `${p.verdict} ${p.name} (${p.score}/100) | Liq ${fmtUsd(p.liquidity_usd)} | Vol ${fmtUsd(p.volume_24h_usd)} | ${p.reason}` };
   navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+  showToast(`✓ Copied Telegram payload for ${p.name}`);
 }
 
 function renderPoolTable() {
@@ -560,16 +573,19 @@ function recalcAll() {
 
 function logDecision() {
   if (!selectedPool) return;
+  const tradeUsd = Number(document.getElementById('trade-size').value) || 0;
+  const verdict = document.getElementById('exec-verdict-pill').textContent;
   customDecisions.unshift({
     ts: new Date().toISOString(),
     pool: selectedPool.name,
     dex: selectedPool.dex,
-    trade_usd: Number(document.getElementById('trade-size').value) || 0,
+    trade_usd: tradeUsd,
     est_impact_pct: document.getElementById('k-impact').textContent,
-    verdict: document.getElementById('exec-verdict-pill').textContent,
+    verdict: verdict,
     est_lp_apr: document.getElementById('k-apr').textContent
   });
   renderDecisionCards();
+  showToast(`✓ Logged ${selectedPool.name} (${fmtUsd(tradeUsd)} · ${verdict}) to decisions.jsonl`);
 }
 
 function downloadJsonl() {
