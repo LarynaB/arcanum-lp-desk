@@ -103,7 +103,8 @@
   </div>
 
   <h1>📐 Arcanum <span>LP &amp; Execution Desk</span></h1>
-  <p class="sub">Solana LP Position Planner, Impermanent Loss Simulator, Swap Slippage Guard, Weighted Risk Scorer, Auditable Decision Log &amp; Telegram Alert Preview — powered live by CoinGecko Analyst Pro.</p>
+  <p class="sub" style="margin-bottom:10px;">Solana LP Position Planner, Impermanent Loss Simulator, Swap Slippage Guard, Weighted Risk Scorer, Auditable Decision Log &amp; Telegram Alert Preview — powered live by CoinGecko Analyst Pro.</p>
+  <div style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);border-radius:10px;padding:7px 14px;margin-bottom:16px;display:inline-block;">💡 Click any pool dot, check card, or table row below to load its live 24h OHLCV &amp; IL Curve</div>
 
   <!-- INTERACTIVE LP + EXECUTION WORKBENCH -->
   <div class="grid-2">
@@ -304,7 +305,7 @@ function renderScatter() {
     const x = mapX(p.liquidity_usd).toFixed(1), y = mapY(p.volume_24h_usd).toFixed(1);
     const col = i < 6 ? '#34d399' : '#38bdf8';
     const label = i < 6 ? `<text x="${Number(x)+8}" y="${Number(y)+4}" fill="#e2e8f0" font-size="11" font-weight="700">${p.name.split(' ')[0]}</text>` : '';
-    return `<circle cx="${x}" cy="${y}" r="${i < 6 ? 6 : 4}" fill="${col}" fill-opacity="0.85" stroke="#060a13" stroke-width="1.5" style="cursor:pointer" onclick="selectPool(${i})"><title>${p.name} · Liq ${fmtUsd(p.liquidity_usd)} · Vol ${fmtUsd(p.volume_24h_usd)}</title></circle>${label}`;
+    return `<circle cx="${x}" cy="${y}" r="${i < 6 ? 6 : 4}" fill="${col}" fill-opacity="0.85" stroke="#060a13" stroke-width="1.5" style="cursor:pointer" onclick="selectPool(${i}, true)"><title>${p.name} · Liq ${fmtUsd(p.liquidity_usd)} · Vol ${fmtUsd(p.volume_24h_usd)}</title></circle>${label}`;
   }).join('');
 
   document.getElementById('scatter-chart').innerHTML = `
@@ -325,7 +326,7 @@ function renderCheckCards() {
     const liqScore = Math.min(100, Math.round((Math.log10(Math.max(10000, p.liquidity_usd)) - 4) * 30));
     const clipPct = Math.min(100, Math.round(p.safe_clip_1pct_usd / 500));
     return `
-      <div class="check-card" style="cursor:pointer" onclick="selectPool(${i})">
+      <div class="check-card" style="cursor:pointer" onclick="selectPool(${i}, true)">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div><b style="font-size:15px;color:#fff;">${p.name}</b> <span class="pill CHECKED" style="margin-left:6px;">Checked</span><div style="font-size:11.5px;color:var(--muted);">${p.dex} · Liq ${fmtUsd(p.liquidity_usd)} · Vol ${fmtUsd(p.volume_24h_usd)}</div></div>
           <div style="text-align:right;"><b style="color:#fff;">$${p.price_usd}</b><div class="${p.change_24h_pct >= 0 ? 'pos' : 'neg'}" style="font-size:12px;">${p.change_24h_pct >= 0 ? '+' : ''}${p.change_24h_pct}%</div></div>
@@ -468,7 +469,7 @@ function copyTgPayload() {
 
 function renderPoolTable() {
   document.getElementById('pool-rows').innerHTML = allPools.map((p, i) => `
-    <tr class="selectable ${selectedPool && selectedPool.pool_address === p.pool_address ? 'selected' : ''}" onclick="selectPool(${i})">
+    <tr class="selectable ${selectedPool && selectedPool.pool_address === p.pool_address ? 'selected' : ''}" onclick="selectPool(${i}, true)">
       <td><b>${p.name}</b><br><span style="font-size:11px;color:var(--muted)">${p.pool_address.slice(0,8)}...${p.pool_address.slice(-6)}</span></td>
       <td>${p.dex}</td>
       <td>${fmtUsd(p.liquidity_usd)}</td>
@@ -481,10 +482,11 @@ function renderPoolTable() {
   `).join('');
 }
 
-async function selectPool(idx) {
+async function selectPool(idx, notify = false) {
   selectedPool = allPools[idx];
   renderPoolTable();
   document.getElementById('sel-pool-name').textContent = `${selectedPool.name} (${selectedPool.dex})`;
+  if (notify) showToast(`✓ Loaded ${selectedPool.name} (${selectedPool.dex}) — 24h OHLCV & IL Curve`);
   recalcAll();
   const r = await fetch('/api/lpdesk/ohlcv?pool_address=' + encodeURIComponent(selectedPool.pool_address));
   selectedOhlcv = await r.json();
