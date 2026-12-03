@@ -32,8 +32,14 @@ python3 -c "import asyncio; from desk_engine import fetch_lp_pools; print(asynci
 ## Screenshots & Demo Video
 - Demo video (<= 3 min): _Coming soon_
 
-### 1. LP Position Planner, Impermanent Loss Curve & Swap Execution Guard
+### 1. LP Position Planner, Labeled IL Curve, Swap Execution Guard & Log-Log Scatter Plot
 ![Arcanum LP & Execution Desk Workbench](screenshots/01_lp_workbench.png)
 
-### 2. Live Solana Megafilter Pools & Verifiable CoinGecko API Call Trace (`c1`–`c3`)
-![Solana Megafilter Pools & API Trace](screenshots/02_pools_and_trace.png)
+### 2. Pool Check Cards (Security · Smart Money · 6-Window Momentum), Weighted Score Card & Decision Log
+![Check Cards, Score Card & Decision Log](screenshots/02_checks_score_log.png)
+
+### 3. Telegram Bot Alert Preview & Solana Tokenized Stocks (xStocks RWA Lane)
+![Telegram Alert & xStocks RWA Lane](screenshots/03_telegram_and_rwa.png)
+
+### 4. Live Solana Megafilter Pools & Verifiable CoinGecko API Call Trace (`c1`–`c3`)
+![Solana Megafilter Pools & API Trace](screenshots/04_pools_and_trace.png)
