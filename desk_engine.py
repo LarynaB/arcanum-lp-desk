@@ -79,9 +79,19 @@ def _normalize_pool(raw: Dict[str, Any], lane: str = "crypto") -> Dict[str, Any]
     chg_24h = _safe_float((attrs.get("price_change_percentage") or {}).get("h24"))
     chg_1h = _safe_float((attrs.get("price_change_percentage") or {}).get("h1"))
 
-    tx_24h = (attrs.get("transactions") or {}).get("h24") or {}
+    tx_all = attrs.get("transactions") or {}
+    tx_24h = tx_all.get("h24") or {}
     buys = int(tx_24h.get("buys") or 0)
     sells = int(tx_24h.get("sells") or 0)
+
+    momentum_6w: Dict[str, int] = {}
+    for w in ("m5", "m15", "m30", "h1", "h6", "h24"):
+        tw = tx_all.get(w) or {}
+        b, s = int(tw.get("buys") or 0), int(tw.get("sells") or 0)
+        momentum_6w[w] = round((b / (b + s)) * 100) if (b + s) > 0 else 50
+
+    base_id = ((rel.get("base_token") or {}).get("data") or {}).get("id") or ""
+    base_mint = base_id.replace("solana_", "", 1) if base_id.startswith("solana_") else base_id
 
     vol_to_liq = round(vol_24h / liq_usd, 3) if liq_usd > 0 else 0.0
     # Fee APR at 0.25% standard AMM fee = (24h Vol * 0.0025 / Liquidity) * 365
@@ -101,6 +111,7 @@ def _normalize_pool(raw: Dict[str, Any], lane: str = "crypto") -> Dict[str, Any]
         "name": name,
         "dex": dex_id,
         "pool_address": address,
+        "base_mint": base_mint,
         "price_usd": round(price_usd, 6),
         "liquidity_usd": round(liq_usd, 2),
         "volume_24h_usd": round(vol_24h, 2),
@@ -109,6 +120,9 @@ def _normalize_pool(raw: Dict[str, Any], lane: str = "crypto") -> Dict[str, Any]
         "change_1h_pct": round(chg_1h, 2),
         "buys_24h": buys,
         "sells_24h": sells,
+        "momentum_6w": momentum_6w,
+        "security": {},
+        "smart_money": {},
         "vol_to_liq": vol_to_liq,
         "est_apr_25bps": min(est_apr_25bps, 9999.0),
         "safe_clip_1pct_usd": safe_clip_1pct,
@@ -183,6 +197,41 @@ async def fetch_lp_pools() -> Dict[str, Any]:
             })
         except Exception as exc:
             api_calls.append({"id": "c2", "tool": "screen_rwa_xstocks", "method": "GET", "path": rwa_path, "status": 0, "latency_ms": 0, "summary": str(exc), "sample": []})
+
+        # c3+: Enrich top 4 pools with Security (/tokens/{mint}/info) + Smart Money (/tokens/{mint}/top_traders)
+        for p in pools[:4]:
+            mint = p.get("base_mint") or ""
+            if not _SOLANA_ADDR_RE.match(mint):
+                continue
+            try:
+                ri = await client.get(f"{PRO_API_ROOT}/onchain/networks/solana/tokens/{mint}/info", headers=headers)
+                if ri.status_code == 200:
+                    ia = (ri.json().get("data") or {}).get("attributes") or {}
+                    p["security"] = {
+                        "gt_score": round(_safe_float(ia.get("gt_score")), 1),
+                        "mint_auth": ia.get("mint_authority"),
+                        "freeze_auth": ia.get("freeze_authority"),
+                        "holders_count": (ia.get("holders") or {}).get("count"),
+                    }
+            except Exception:
+                pass
+            try:
+                rt = await client.get(f"{PRO_API_ROOT}/onchain/networks/solana/tokens/{mint}/top_traders?traders=10&sort=realized_pnl_usd_desc", headers=headers)
+                if rt.status_code == 200:
+                    traders = ((rt.json().get("data") or {}).get("attributes") or {}).get("traders") or []
+                    holding = sum(1 for t in traders if _safe_float(t.get("token_balance")) > 0)
+                    exited = max(0, len(traders) - holding)
+                    top3 = [
+                        {
+                            "addr": str(t.get("address") or "")[:4] + "…" + str(t.get("address") or "")[-4:],
+                            "pnl_usd": round(_safe_float(t.get("realized_pnl_usd")), 0),
+                            "status": "HOLDING" if _safe_float(t.get("token_balance")) > 0 else "EXITED",
+                        }
+                        for t in traders[:3]
+                    ]
+                    p["smart_money"] = {"total": len(traders), "holding": holding, "exited": exited, "top3": top3}
+            except Exception:
+                pass
 
     payload = {
         "ok": True,

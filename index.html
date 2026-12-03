@@ -68,7 +68,7 @@
 
   .checks-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; margin-bottom:18px; }
   .check-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
-  .mom-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; text-align:center; font-size:11px; }
+  .mom-row { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px; text-align:center; font-size:10.5px; }
   .mom-bar { height:28px; background:#070c17; border:1px solid var(--border); border-radius:6px; overflow:hidden; display:flex; align-items:flex-end; margin-bottom:4px; }
   .mom-fill { width:100%; }
 
@@ -319,29 +319,39 @@ function renderScatter() {
 
 function renderCheckCards() {
   document.getElementById('check-cards').innerHTML = allPools.slice(0, 4).map((p, i) => {
-    const totalTx = (p.buys_24h || 0) + (p.sells_24h || 0);
-    const buyPct = totalTx ? Math.round((p.buys_24h / totalTx) * 100) : 50;
-    const sellPct = 100 - buyPct;
-    const volScore = Math.min(100, Math.round(p.vol_to_liq * 25));
-    const liqScore = Math.min(100, Math.round((Math.log10(Math.max(10000, p.liquidity_usd)) - 4) * 30));
-    const clipPct = Math.min(100, Math.round(p.safe_clip_1pct_usd / 500));
+    const sec = p.security || {};
+    const sm = p.smart_money || {};
+    const m6 = p.momentum_6w || { m5:50, m15:50, m30:50, h1:50, h6:50, h24:50 };
+    const gt = sec.gt_score || '—';
+    const mintTxt = sec.mint_auth ? '⚠ Mint on' : '✓ Mint off';
+    const freezeTxt = sec.freeze_auth ? '⚠ Freeze on' : '✓ Freeze off';
+    const holdPct = sm.total ? Math.round((sm.holding / sm.total) * 100) : 0;
+    const exitPct = sm.total ? (100 - holdPct) : 0;
+    const smLabel = !sm.total ? 'Top traders N/A (wrapped/native)' : sm.holding >= 3 ? `Smart money active: ${sm.holding}/${sm.total} top traders holding` : `Smart money cautious: ${sm.holding}/${sm.total} holding, ${sm.exited} exited`;
+    const top3Html = (sm.top3 || []).map(t => `<span style="background:#070c17;border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:11px;font-family:monospace;">${t.addr} <b class="${t.status==='HOLDING'?'pos':'neg'}">${t.status}</b></span>`).join(' ');
+    const momHtml = ['m5','m15','m30','h1','h6','h24'].map(w => {
+      const pct = m6[w] ?? 50;
+      const col = pct >= 55 ? 'var(--green)' : pct >= 45 ? 'var(--gold)' : 'var(--red)';
+      return `<div><div class="mom-bar"><div class="mom-fill" style="height:${pct}%;background:${col};"></div></div><b>${pct}%</b><br><span style="color:var(--muted)">${w}</span></div>`;
+    }).join('');
     return `
       <div class="check-card" style="cursor:pointer" onclick="selectPool(${i}, true)">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <div><b style="font-size:15px;color:#fff;">${p.name}</b> <span class="pill CHECKED" style="margin-left:6px;">Checked</span><div style="font-size:11.5px;color:var(--muted);">${p.dex} · Liq ${fmtUsd(p.liquidity_usd)} · Vol ${fmtUsd(p.volume_24h_usd)}</div></div>
           <div style="text-align:right;"><b style="color:#fff;">$${p.price_usd}</b><div class="${p.change_24h_pct >= 0 ? 'pos' : 'neg'}" style="font-size:12px;">${p.change_24h_pct >= 0 ? '+' : ''}${p.change_24h_pct}%</div></div>
         </div>
-        <div style="margin-top:10px;font-size:11.5px;color:var(--muted);">24h Order Flow (${p.buys_24h} buys / ${p.sells_24h} sells)</div>
-        <div style="display:flex;height:9px;border-radius:999px;overflow:hidden;margin:4px 0 8px;background:#070c17;">
-          <div style="width:${buyPct}%;background:var(--green);"></div>
-          <div style="width:${sellPct}%;background:var(--red);"></div>
+        <div style="background:#070c17;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:11.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <span><b style="color:var(--accent);">SECURITY</b> · GT Score <b>${gt}</b></span>
+          <span class="${sec.mint_auth?'neg':'pos'}">${mintTxt}</span>
+          <span class="${sec.freeze_auth?'neg':'pos'}">${freezeTxt}</span>
         </div>
-        <div class="mom-row">
-          <div><div class="mom-bar"><div class="mom-fill" style="height:${buyPct}%;background:${buyPct>=50?'var(--green)':'var(--gold)'};"></div></div><b>${buyPct}%</b><br><span style="color:var(--muted)">Buy Share</span></div>
-          <div><div class="mom-bar"><div class="mom-fill" style="height:${volScore}%;background:var(--accent);"></div></div><b>${p.vol_to_liq}x</b><br><span style="color:var(--muted)">Vol/Liq</span></div>
-          <div><div class="mom-bar"><div class="mom-fill" style="height:${liqScore}%;background:var(--purple);"></div></div><b>${fmtUsd(p.liquidity_usd)}</b><br><span style="color:var(--muted)">Depth</span></div>
-          <div><div class="mom-bar"><div class="mom-fill" style="height:${clipPct}%;background:var(--gold);"></div></div><b>${fmtUsd(p.safe_clip_1pct_usd)}</b><br><span style="color:var(--muted)">1% Clip</span></div>
+        <div style="background:#070c17;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:11.5px;margin-bottom:8px;">
+          <div style="color:var(--gold);font-weight:700;margin-bottom:4px;">SMART MONEY · ${smLabel}</div>
+          ${sm.total ? `<div style="display:flex;height:7px;border-radius:999px;overflow:hidden;margin-bottom:6px;background:#111c33;"><div style="width:${holdPct}%;background:var(--green);"></div><div style="width:${exitPct}%;background:var(--red);"></div></div>` : ''}
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">${top3Html || '<span style="color:var(--muted)">Base asset is native/wrapped SOL or stablecoin</span>'}</div>
         </div>
+        <div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">MOMENTUM · Buyers' share (m5 → h24)</div>
+        <div class="mom-row">${momHtml}</div>
       </div>
     `;
   }).join('');
