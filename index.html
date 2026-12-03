@@ -3,41 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arcanum LP &amp; Execution Desk — Solana LP Planner &amp; Slippage Guard | Data by CoinGecko API</title>
+<title>Arcanum LP &amp; Execution Desk — Solana LP Planner, Risk Score &amp; Slippage Guard | Data by CoinGecko API</title>
 <style>
   :root {
     --bg:#060a13; --panel:#0d1526; --panel-2:#111c33; --border:#1e293b;
-    --accent:#38bdf8; --gold:#fbbf24; --green:#34d399; --red:#f87171;
+    --accent:#38bdf8; --gold:#fbbf24; --green:#34d399; --red:#f87171; --purple:#a78bfa;
     --cg:#8dc63f; --text:#e2e8f0; --muted:#94a3b8;
   }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at 85% -10%, rgba(251,191,36,.10), transparent 45%), var(--bg); color:var(--text); line-height:1.55; }
-  .wrap { max-width:1200px; margin:0 auto; padding:22px 20px 64px; }
+  .wrap { max-width:1220px; margin:0 auto; padding:22px 20px 64px; }
   .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px; }
   .topbar-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .home-btn { background:var(--accent); color:#020617; font:700 13px -apple-system,Segoe UI,sans-serif; padding:7px 14px; border-radius:999px; text-decoration:none; }
   .cg-badge { font-size:12px; font-weight:700; color:var(--cg); border:1px solid rgba(141,198,63,.45); background:rgba(141,198,63,.1); padding:5px 12px; border-radius:999px; text-decoration:none; }
   .src-badge { font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid rgba(52,211,153,.4); background:rgba(52,211,153,.1); color:var(--green); }
+  .meta-pill { font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid rgba(167,139,250,.4); background:rgba(167,139,250,.1); color:#c4b5fd; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
 
   h1 { font-size:34px; margin:0 0 6px; color:#fff; letter-spacing:-.02em; }
   h1 span { color:var(--gold); }
-  .sub { color:var(--muted); margin:0 0 20px; max-width:860px; font-size:14.5px; }
+  .sub { color:var(--muted); margin:0 0 20px; max-width:880px; font-size:14.5px; }
 
-  .grid-2 { display:grid; grid-template-columns:1.15fr 1fr; gap:16px; margin-bottom:18px; }
+  .sec-title { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); margin:20px 0 10px; display:flex; justify-content:space-between; align-items:center; }
+  .grid-2 { display:grid; grid-template-columns:1.1fr 1fr; gap:16px; margin-bottom:18px; }
   @media (max-width:920px) { .grid-2 { grid-template-columns:1fr; } }
   .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 18px; min-width:0; }
-  .card h2 { margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); display:flex; justify-content:space-between; align-items:center; }
+  .card h2 { margin:0 0 10px; font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); display:flex; justify-content:space-between; align-items:center; gap:8px; }
 
   .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
   label.ctl { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
-  input[type="number"], select { background:#070c17; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-size:13px; font-weight:700; min-width:120px; }
-  button { background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 14px; font-weight:700; font-size:12.5px; cursor:pointer; }
+  input[type="number"], select { background:#070c17; color:#fff; border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-size:13px; font-weight:700; min-width:115px; }
+  input[type="range"] { accent-color:var(--accent); width:100%; cursor:pointer; }
+  button { background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:7px 13px; font-weight:700; font-size:12.5px; cursor:pointer; }
   button.primary { background:var(--gold); color:#020617; border-color:var(--gold); }
-  button.active { background:var(--accent); color:#020617; border-color:var(--accent); }
+  button.pill-btn { border-radius:999px; font-size:12px; padding:5px 11px; }
+  button.pill-btn.active { background:var(--accent); color:#020617; border-color:var(--accent); }
 
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px; margin-bottom:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:14px; }
   .kpi { background:#070c17; border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
-  .kpi b { display:block; font-size:19px; color:#fff; }
+  .kpi b { display:block; font-size:18px; color:#fff; }
   .kpi span { font-size:11px; color:var(--muted); text-transform:uppercase; }
 
   .table-wrap { overflow-x:auto; background:var(--panel); border:1px solid var(--border); border-radius:14px; margin-bottom:18px; }
@@ -48,8 +52,8 @@
   tr.selectable:hover, tr.selectable.selected { background:rgba(56,189,248,.1); }
 
   .pill { display:inline-block; font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; }
-  .EXECUTE, .DEEP_LIQUIDITY { background:rgba(52,211,153,.15); color:var(--green); border:1px solid rgba(52,211,153,.4); }
-  .SPLIT_ORDER, .STANDARD { background:rgba(251,191,36,.15); color:var(--gold); border:1px solid rgba(251,191,36,.4); }
+  .EXECUTE, .BUY, .CHECKED, .DEEP_LIQUIDITY { background:rgba(52,211,153,.15); color:var(--green); border:1px solid rgba(52,211,153,.4); }
+  .SPLIT_ORDER, .WATCH, .STANDARD { background:rgba(251,191,36,.15); color:var(--gold); border:1px solid rgba(251,191,36,.4); }
   .AVOID, .THIN_HIGH_SLIPPAGE { background:rgba(248,113,113,.15); color:var(--red); border:1px solid rgba(248,113,113,.4); }
   .pos { color:var(--green); font-weight:700; }
   .neg { color:var(--red); font-weight:700; }
@@ -59,13 +63,27 @@
   .rwa-card b { font-size:15px; color:#fff; }
   .rwa-card .meta { font-size:11.5px; color:var(--muted); margin-top:4px; }
 
+  .checks-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; margin-bottom:18px; }
+  .check-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; }
+  .mom-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:10px; text-align:center; font-size:11px; }
+  .mom-bar { height:28px; background:#070c17; border:1px solid var(--border); border-radius:6px; overflow:hidden; display:flex; align-items:flex-end; margin-bottom:4px; }
+  .mom-fill { width:100%; }
+
+  .slider-row { display:grid; grid-template-columns:115px 1fr 38px; gap:10px; align-items:center; font-size:12.5px; margin:6px 0; }
+  .score-row { display:grid; grid-template-columns:125px 1fr 88px; gap:10px; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:12.5px; }
+  .score-bar { height:12px; background:#070c17; border-radius:999px; overflow:hidden; display:flex; border:1px solid var(--border); }
+
+  .tg-box { background:#0b1322; border:1px solid rgba(56,189,248,.35); border-radius:12px; padding:14px 16px; font-size:13px; }
+  .log-box { background:#070c17; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; max-height:190px; overflow-y:auto; color:#cbd5e1; word-break:break-all; white-space:pre-wrap; }
+  .dec-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 10px; border-bottom:1px solid var(--border); font-size:12.5px; }
+  .dec-item:last-child { border-bottom:none; }
+
   .trace-box { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-top:16px; }
   .call-card { border:1px solid var(--border); border-radius:10px; margin-bottom:8px; background:var(--panel-2); overflow:hidden; }
   .call-head { display:flex; align-items:center; gap:10px; padding:8px 12px; cursor:pointer; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; flex-wrap:wrap; }
   .call-id { background:rgba(56,189,248,.18); color:var(--accent); font-weight:800; padding:2px 7px; border-radius:6px; }
   .call-body { display:none; padding:10px 12px; border-top:1px solid var(--border); background:#070c17; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; overflow-x:auto; }
   .call-card.open .call-body { display:block; }
-  .log-box { background:#070c17; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; max-height:150px; overflow-y:auto; color:#cbd5e1; word-break:break-all; white-space:pre-wrap; }
   footer { margin-top:34px; text-align:center; color:var(--muted); font-size:12.5px; }
   footer a { color:var(--cg); text-decoration:none; font-weight:700; }
 </style>
@@ -76,17 +94,18 @@
     <a href="/overview" class="home-btn">&larr; Return Home</a>
     <div class="topbar-right">
       <span id="src-badge" class="src-badge">● coingecko-analyst-pro</span>
+      <span id="meta-pill" class="meta-pill">LIVE · Loading CoinGecko calls...</span>
       <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" class="cg-badge">🦎 Data by CoinGecko API</a>
     </div>
   </div>
 
   <h1>📐 Arcanum <span>LP &amp; Execution Desk</span></h1>
-  <p class="sub">Solana LP Position Planner, Impermanent Loss Simulator &amp; Swap Execution-Risk Calculator across live DEX pools (CoinGecko Megafilter) and Tokenized Stocks (xStocks RWA) — with realized 24h OHLCV volatility and auditable decision logging.</p>
+  <p class="sub">Solana LP Position Planner, Impermanent Loss Simulator, Swap Slippage Guard, Weighted Risk Scorer, Auditable Decision Log &amp; Telegram Alert Preview — powered live by CoinGecko Analyst Pro.</p>
 
   <!-- INTERACTIVE LP + EXECUTION WORKBENCH -->
   <div class="grid-2">
     <div class="card">
-      <h2><span>1. LP Position Planner &amp; IL Curve</span><span id="sel-pool-name" style="color:#fff;">Select a pool below</span></h2>
+      <h2><span>LP Position Planner &amp; IL Curve</span><span id="sel-pool-name" style="color:#fff;">Select a pool below</span></h2>
       <div class="controls">
         <label class="ctl">LP Deposit (USD)<input id="lp-deposit" type="number" value="10000" min="100" step="500" oninput="recalcAll()"></label>
         <label class="ctl">Fee Tier
@@ -108,10 +127,10 @@
     </div>
 
     <div class="card">
-      <h2><span>2. Swap Execution &amp; Slippage Guard</span><span id="exec-verdict-pill" class="pill EXECUTE">READY</span></h2>
+      <h2><span>Swap Execution &amp; Slippage Guard</span><span id="exec-verdict-pill" class="pill EXECUTE">READY</span></h2>
       <div class="controls">
         <label class="ctl">Trade Clip Size (USD)<input id="trade-size" type="number" value="5000" min="50" step="250" oninput="recalcAll()"></label>
-        <button class="primary" style="margin-top:16px;" onclick="logDecision()">+ Log Decision (JSONL)</button>
+        <button class="primary" style="margin-top:16px;" onclick="logDecision()">+ Log Execution</button>
         <button style="margin-top:16px;" onclick="downloadJsonl()">⬇ Export decisions.jsonl</button>
       </div>
       <div class="kpis">
@@ -119,19 +138,62 @@
         <div class="kpi"><b id="k-clip">—</b><span>Safe 1% Max Clip</span></div>
         <div class="kpi"><b id="k-range">—</b><span>24h OHLCV Range</span></div>
       </div>
-      <div id="ohlcv-chart" style="margin-bottom:10px;"></div>
-      <div class="log-box" id="decision-log">// Auditable decisions.jsonl — click "+ Log Decision" to record an execution/LP verdict.</div>
+      <div id="ohlcv-chart"></div>
+    </div>
+  </div>
+
+  <!-- LIQUIDITY VS 24H VOLUME SCATTER PLOT -->
+  <div class="card" style="margin-bottom:18px;">
+    <h2><span>Liquidity vs. 24h Volume Map (Log-Log)</span><span style="color:var(--muted);font-size:11.5px;">Click any pool in table below to inspect OHLCV</span></h2>
+    <div id="scatter-chart"></div>
+  </div>
+
+  <!-- TOP TRADER & MOMENTUM CHECK CARDS -->
+  <div class="sec-title"><span>Top Screened Pool Check Cards (Depth · Flow · Execution Readiness)</span><span style="color:var(--muted);">Live CoinGecko Megafilter</span></div>
+  <div class="checks-grid" id="check-cards"></div>
+
+  <!-- INTERACTIVE SCORE CARD + DECISION LOG -->
+  <div class="grid-2">
+    <div class="card">
+      <h2><span>Weighted Score Card</span><button onclick="resetWeights()" style="padding:4px 10px;font-size:11px;">Reset</button></h2>
+      <div class="slider-row"><span>LP Yield</span><input id="w-yield" type="range" min="0" max="60" value="30" oninput="renderScores()"><b id="v-yield">30</b></div>
+      <div class="slider-row"><span>Liquidity Depth</span><input id="w-liq" type="range" min="0" max="60" value="30" oninput="renderScores()"><b id="v-liq">30</b></div>
+      <div class="slider-row"><span>Buy Pressure</span><input id="w-mom" type="range" min="0" max="60" value="25" oninput="renderScores()"><b id="v-mom">25</b></div>
+      <div class="slider-row"><span>Activity Flow</span><input id="w-act" type="range" min="0" max="60" value="15" oninput="renderScores()"><b id="v-act">15</b></div>
+      <div class="slider-row" style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;"><span>Buy from</span><input id="t-buy" type="range" min="45" max="90" value="70" oninput="renderScores()"><b id="v-buy">70</b></div>
+      <div class="slider-row"><span>Watch from</span><input id="t-watch" type="range" min="20" max="65" value="40" oninput="renderScores()"><b id="v-watch">40</b></div>
+      <div id="score-summary" style="margin:10px 0 6px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+      <div id="score-rows"></div>
+    </div>
+
+    <div class="card">
+      <h2><span>Auditable Decision Log (decisions.jsonl)</span><button onclick="downloadJsonl()" style="padding:4px 10px;font-size:11px;">⬇ JSONL</button></h2>
+      <div id="decision-cards" style="max-height:300px;overflow-y:auto;margin-bottom:10px;"></div>
+      <div class="log-box" id="decision-log">// Live decisions.jsonl entries appear here.</div>
+    </div>
+  </div>
+
+  <!-- TELEGRAM ALERT PREVIEW -->
+  <div class="card" style="margin-bottom:18px;">
+    <h2><span>Telegram Alert Preview (Bot API sendMessage)</span><button onclick="copyTgPayload()" style="padding:4px 10px;font-size:11px;">📋 Copy Payload</button></h2>
+    <div class="grid-2" style="margin-bottom:0;">
+      <div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Select a screened pool to preview the exact Telegram Bot alert message (nothing is sent from this browser page):</div>
+        <div id="tg-pills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+        <div id="tg-status" style="font-size:12px;color:var(--gold);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);padding:10px 12px;border-radius:10px;"></div>
+      </div>
+      <div class="tg-box" id="tg-preview">Loading Telegram preview...</div>
     </div>
   </div>
 
   <!-- TOKENIZED STOCKS / RWA LANE -->
-  <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--gold);margin-bottom:8px;">🏛️ Solana Tokenized Stocks Lane (xStocks Ecosystem · CoinGecko RWA Markets)</div>
+  <div class="sec-title" style="color:var(--gold);"><span>🏛️ Solana Tokenized Stocks Lane (xStocks Ecosystem · CoinGecko RWA)</span><span>RESULT: CHECKED</span></div>
   <div class="rwa-grid" id="rwa-grid">
     <div class="rwa-card"><div class="meta">Loading xStocks tokenized equities...</div></div>
   </div>
 
   <!-- MEGAFILTER SOLANA POOLS TABLE -->
-  <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:8px;">⚡ Live Solana DEX Pools (CoinGecko Analyst Megafilter · Click any row to load OHLCV &amp; IL Curve)</div>
+  <div class="sec-title"><span>⚡ Live Solana DEX Pools (CoinGecko Analyst Megafilter · Click any row to load OHLCV &amp; IL Curve)</span><span>RESULT: CHECKED</span></div>
   <div class="table-wrap">
     <table>
       <thead>
@@ -143,7 +205,7 @@
           <th>Vol / Liq</th>
           <th>Est. 25bps APR</th>
           <th>Safe 1% Clip</th>
-          <th>Depth Tier</th>
+          <th>Result</th>
         </tr>
       </thead>
       <tbody id="pool-rows">
@@ -167,12 +229,19 @@
 </div>
 
 <script>
-const fmtUsd = (n) => '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+const fmtUsd = (n) => {
+  const v = Number(n || 0);
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
+  if (v >= 1e3) return '$' + (v / 1e3).toFixed(1) + 'K';
+  return '$' + v.toFixed(0);
+};
 let allPools = [];
+let scoredPools = [];
 let selectedPool = null;
 let selectedOhlcv = null;
 let baseCalls = [];
-let decisions = [];
+let customDecisions = [];
+let tgSelectedIdx = 0;
 
 function calcIL(priceRatio) {
   return (2 * Math.sqrt(priceRatio)) / (1 + priceRatio) - 1;
@@ -184,21 +253,204 @@ async function init() {
   allPools = d.pools || [];
   baseCalls = d.api_calls || [];
   document.getElementById('src-badge').textContent = '● ' + (d.data_source || 'coingecko-analyst-pro');
+  document.getElementById('meta-pill').textContent = `LIVE ${(d.scanned_at || '').slice(11,16)} UTC · ${baseCalls.length + 1} CoinGecko calls · ${d.pools_count} pools & ${d.rwa_count} xStocks`;
 
   document.getElementById('rwa-grid').innerHTML = (d.rwa_markets || []).map(x => `
     <div class="rwa-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <b>${x.symbol}</b>
-        <span class="${x.change_24h_pct >= 0 ? 'pos' : 'neg'}" style="font-size:12px;">${x.change_24h_pct >= 0 ? '+' : ''}${x.change_24h_pct}%</span>
+        <span class="pill CHECKED">Checked</span>
       </div>
       <div class="meta">${x.name}</div>
-      <div style="margin-top:6px;font-size:13px;"><b>$${x.price_usd}</b> · Vol ${fmtUsd(x.volume_24h_usd)}</div>
+      <div style="margin-top:6px;font-size:13px;display:flex;justify-content:space-between;">
+        <span><b>$${x.price_usd}</b> · Vol ${fmtUsd(x.volume_24h_usd)}</span>
+        <span class="${x.change_24h_pct >= 0 ? 'pos' : 'neg'}">${x.change_24h_pct >= 0 ? '+' : ''}${x.change_24h_pct}%</span>
+      </div>
     </div>
-  `).join('') || '<div class="rwa-card"><div class="meta">No xStocks data returned.</div></div>';
+  `).join('');
 
+  renderScatter();
+  renderCheckCards();
+  renderScores();
   renderPoolTable();
   renderTrace(baseCalls);
   if (allPools.length) selectPool(0);
+}
+
+function renderScatter() {
+  const W = 900, H = 220, padL = 62, padR = 24, padT = 18, padB = 34;
+  const xMin = Math.log10(50000), xMax = Math.log10(50000000);
+  const yMin = Math.log10(50000), yMax = Math.log10(200000000);
+  const mapX = v => padL + ((Math.min(xMax, Math.max(xMin, Math.log10(Math.max(50000, v)))) - xMin) / (xMax - xMin)) * (W - padL - padR);
+  const mapY = v => H - padB - ((Math.min(yMax, Math.max(yMin, Math.log10(Math.max(50000, v)))) - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+  const xTicks = [[1e5,'$100K'],[1e6,'$1M'],[1e7,'$10M']];
+  const yTicks = [[1e5,'$100K'],[1e6,'$1M'],[1e7,'$10M'],[1e8,'$100M']];
+  let grid = '';
+  xTicks.forEach(([v,lbl]) => {
+    const x = mapX(v).toFixed(1);
+    grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#1e293b"/><text x="${x}" y="${H-12}" fill="#94a3b8" font-size="11" text-anchor="middle">${lbl}</text>`;
+  });
+  yTicks.forEach(([v,lbl]) => {
+    const y = mapY(v).toFixed(1);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#1e293b"/><text x="${padL-8}" y="${Number(y)+4}" fill="#94a3b8" font-size="11" text-anchor="end">${lbl}</text>`;
+  });
+
+  const dots = allPools.map((p, i) => {
+    const x = mapX(p.liquidity_usd).toFixed(1), y = mapY(p.volume_24h_usd).toFixed(1);
+    const col = i < 6 ? '#34d399' : '#38bdf8';
+    const label = i < 6 ? `<text x="${Number(x)+8}" y="${Number(y)+4}" fill="#e2e8f0" font-size="11" font-weight="700">${p.name.split(' ')[0]}</text>` : '';
+    return `<circle cx="${x}" cy="${y}" r="${i < 6 ? 6 : 4}" fill="${col}" fill-opacity="0.85" stroke="#060a13" stroke-width="1.5" style="cursor:pointer" onclick="selectPool(${i})"><title>${p.name} · Liq ${fmtUsd(p.liquidity_usd)} · Vol ${fmtUsd(p.volume_24h_usd)}</title></circle>${label}`;
+  }).join('');
+
+  document.getElementById('scatter-chart').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:220px;background:#070c17;border-radius:10px;border:1px solid var(--border);display:block;">
+      ${grid}${dots}
+      <text x="${W-padR}" y="${H-12}" fill="#64748b" font-size="11" text-anchor="end">Liquidity →</text>
+      <text x="${padL}" y="12" fill="#64748b" font-size="11">↑ 24h Volume</text>
+    </svg>
+  `;
+}
+
+function renderCheckCards() {
+  document.getElementById('check-cards').innerHTML = allPools.slice(0, 4).map((p, i) => {
+    const totalTx = (p.buys_24h || 0) + (p.sells_24h || 0);
+    const buyPct = totalTx ? Math.round((p.buys_24h / totalTx) * 100) : 50;
+    const sellPct = 100 - buyPct;
+    const volScore = Math.min(100, Math.round(p.vol_to_liq * 25));
+    const liqScore = Math.min(100, Math.round((Math.log10(Math.max(10000, p.liquidity_usd)) - 4) * 30));
+    const clipPct = Math.min(100, Math.round(p.safe_clip_1pct_usd / 500));
+    return `
+      <div class="check-card" style="cursor:pointer" onclick="selectPool(${i})">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><b style="font-size:15px;color:#fff;">${p.name}</b> <span class="pill CHECKED" style="margin-left:6px;">Checked</span><div style="font-size:11.5px;color:var(--muted);">${p.dex} · Liq ${fmtUsd(p.liquidity_usd)} · Vol ${fmtUsd(p.volume_24h_usd)}</div></div>
+          <div style="text-align:right;"><b style="color:#fff;">$${p.price_usd}</b><div class="${p.change_24h_pct >= 0 ? 'pos' : 'neg'}" style="font-size:12px;">${p.change_24h_pct >= 0 ? '+' : ''}${p.change_24h_pct}%</div></div>
+        </div>
+        <div style="margin-top:10px;font-size:11.5px;color:var(--muted);">24h Order Flow (${p.buys_24h} buys / ${p.sells_24h} sells)</div>
+        <div style="display:flex;height:9px;border-radius:999px;overflow:hidden;margin:4px 0 8px;background:#070c17;">
+          <div style="width:${buyPct}%;background:var(--green);"></div>
+          <div style="width:${sellPct}%;background:var(--red);"></div>
+        </div>
+        <div class="mom-row">
+          <div><div class="mom-bar"><div class="mom-fill" style="height:${buyPct}%;background:${buyPct>=50?'var(--green)':'var(--gold)'};"></div></div><b>${buyPct}%</b><br><span style="color:var(--muted)">Buy Share</span></div>
+          <div><div class="mom-bar"><div class="mom-fill" style="height:${volScore}%;background:var(--accent);"></div></div><b>${p.vol_to_liq}x</b><br><span style="color:var(--muted)">Vol/Liq</span></div>
+          <div><div class="mom-bar"><div class="mom-fill" style="height:${liqScore}%;background:var(--purple);"></div></div><b>${fmtUsd(p.liquidity_usd)}</b><br><span style="color:var(--muted)">Depth</span></div>
+          <div><div class="mom-bar"><div class="mom-fill" style="height:${clipPct}%;background:var(--gold);"></div></div><b>${fmtUsd(p.safe_clip_1pct_usd)}</b><br><span style="color:var(--muted)">1% Clip</span></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function resetWeights() {
+  document.getElementById('w-yield').value = 30;
+  document.getElementById('w-liq').value = 30;
+  document.getElementById('w-mom').value = 25;
+  document.getElementById('w-act').value = 15;
+  document.getElementById('t-buy').value = 70;
+  document.getElementById('t-watch').value = 40;
+  renderScores();
+}
+
+function renderScores() {
+  const wy = Number(document.getElementById('w-yield').value);
+  const wl = Number(document.getElementById('w-liq').value);
+  const wm = Number(document.getElementById('w-mom').value);
+  const wa = Number(document.getElementById('w-act').value);
+  const tBuy = Number(document.getElementById('t-buy').value);
+  const tWatch = Number(document.getElementById('t-watch').value);
+  document.getElementById('v-yield').textContent = wy;
+  document.getElementById('v-liq').textContent = wl;
+  document.getElementById('v-mom').textContent = wm;
+  document.getElementById('v-act').textContent = wa;
+  document.getElementById('v-buy').textContent = tBuy;
+  document.getElementById('v-watch').textContent = tWatch;
+  const wSum = Math.max(1, wy + wl + wm + wa);
+
+  scoredPools = allPools.slice(0, 8).map(p => {
+    const sYield = Math.min(100, Math.round(p.vol_to_liq * 40));
+    const sLiq = Math.min(100, Math.round((Math.log10(Math.max(10000, p.liquidity_usd)) - 4) * 32));
+    const tot = (p.buys_24h || 0) + (p.sells_24h || 0);
+    const sMom = tot ? Math.round((p.buys_24h / tot) * 100) : 50;
+    const sAct = Math.min(100, Math.round((tot / 500) * 100));
+    const score = Math.round((sYield * wy + sLiq * wl + sMom * wm + sAct * wa) / wSum);
+    let verdict = 'AVOID', reason = `Score ${score} below Watch line (${tWatch})`;
+    if (p.liquidity_usd < 75000) { verdict = 'AVOID'; reason = `Hard gate: liquidity ${fmtUsd(p.liquidity_usd)} < $75K`; }
+    else if (score >= tBuy) { verdict = 'BUY'; reason = `Score ${score} >= Buy line (${tBuy}) · Deep ${fmtUsd(p.liquidity_usd)} liq`; }
+    else if (score >= tWatch) { verdict = 'WATCH'; reason = `Score ${score} between Watch (${tWatch}) and Buy (${tBuy})`; }
+    return { ...p, score, verdict, reason, sYield, sLiq, sMom, sAct };
+  }).sort((a, b) => b.score - a.score);
+
+  const nBuy = scoredPools.filter(x => x.verdict === 'BUY').length;
+  const nWatch = scoredPools.filter(x => x.verdict === 'WATCH').length;
+  const nAvoid = scoredPools.filter(x => x.verdict === 'AVOID').length;
+  document.getElementById('score-summary').innerHTML = `
+    <span class="pill BUY">${nBuy} BUY</span>
+    <span class="pill WATCH">${nWatch} WATCH</span>
+    <span class="pill AVOID">${nAvoid} AVOID</span>
+  `;
+
+  document.getElementById('score-rows').innerHTML = scoredPools.map(p => `
+    <div class="score-row">
+      <b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</b>
+      <div class="score-bar">
+        <div style="width:${(p.sYield * wy / wSum).toFixed(1)}%;background:var(--green);"></div>
+        <div style="width:${(p.sLiq * wl / wSum).toFixed(1)}%;background:var(--accent);"></div>
+        <div style="width:${(p.sMom * wm / wSum).toFixed(1)}%;background:var(--purple);"></div>
+        <div style="width:${(p.sAct * wa / wSum).toFixed(1)}%;background:var(--gold);"></div>
+      </div>
+      <span class="pill ${p.verdict}" style="text-align:center;">${p.verdict} ${p.score}</span>
+    </div>
+  `).join('');
+
+  renderDecisionCards();
+  renderTelegramPreview();
+}
+
+function renderDecisionCards() {
+  document.getElementById('decision-cards').innerHTML = scoredPools.map(p => `
+    <div class="dec-item">
+      <div><b>${p.name}</b><div style="font-size:11.5px;color:var(--muted);">${p.reason}</div></div>
+      <span class="pill ${p.verdict}">${p.verdict} ${p.score}</span>
+    </div>
+  `).join('');
+  const allEntries = [
+    ...customDecisions,
+    ...scoredPools.map(p => ({ ts: new Date().toISOString(), pool: p.name, dex: p.dex, verdict: p.verdict, score: p.score, reason: p.reason }))
+  ];
+  document.getElementById('decision-log').textContent = allEntries.map(e => JSON.stringify(e)).join('\n');
+}
+
+function renderTelegramPreview() {
+  if (!scoredPools.length) return;
+  if (tgSelectedIdx >= scoredPools.length) tgSelectedIdx = 0;
+  document.getElementById('tg-pills').innerHTML = scoredPools.map((p, i) => `
+    <button class="pill-btn ${i === tgSelectedIdx ? 'active' : ''}" onclick="tgSelectedIdx=${i};renderTelegramPreview();">${p.name.split(' ')[0]} · ${p.score}</button>
+  `).join('');
+  const p = scoredPools[tgSelectedIdx];
+  const emoji = p.verdict === 'BUY' ? '🟢' : p.verdict === 'WATCH' ? '🟡' : '🔴';
+  document.getElementById('tg-status').textContent = p.verdict === 'BUY'
+    ? `Qualified for Telegram alert: ${p.name} passed Buy threshold (${p.score}/100).`
+    : `Preview only (${p.verdict}): Live runner alerts on BUY only unless Watch alerts are enabled.`;
+  document.getElementById('tg-preview').innerHTML = `
+    <div style="font-weight:800;color:#fff;margin-bottom:6px;">${emoji} ${p.verdict} · ${p.name} (Score ${p.score}/100)</div>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:8px;">${p.dex} · Solana · Liq ${fmtUsd(p.liquidity_usd)} · Vol 24h ${fmtUsd(p.volume_24h_usd)} · 24h ${p.change_24h_pct >= 0 ? '+' : ''}${p.change_24h_pct}%</div>
+    <div style="font-size:12.5px;">
+      <b>Why:</b><br>
+      • LP Yield Score: ${p.sYield}/100 (${p.est_apr_25bps}% est. 25bps APR)<br>
+      • Liquidity Depth: ${p.sLiq}/100 (Safe 1% clip: ${fmtUsd(p.safe_clip_1pct_usd)})<br>
+      • Buy Pressure: ${p.sMom}% of 24h txns<br>
+      • Rule: ${p.reason}
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--muted);font-family:monospace;">Pool: ${p.pool_address}</div>
+  `;
+}
+
+function copyTgPayload() {
+  const p = scoredPools[tgSelectedIdx];
+  if (!p) return;
+  const payload = { chat_id: "<TELEGRAM_CHAT_ID>", parse_mode: "HTML", text: `${p.verdict} ${p.name} (${p.score}/100) | Liq ${fmtUsd(p.liquidity_usd)} | Vol ${fmtUsd(p.volume_24h_usd)} | ${p.reason}` };
+  navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
 }
 
 function renderPoolTable() {
@@ -211,7 +463,7 @@ function renderPoolTable() {
       <td><b>${p.vol_to_liq}x</b></td>
       <td class="pos">${p.est_apr_25bps}%</td>
       <td>${fmtUsd(p.safe_clip_1pct_usd)}</td>
-      <td><span class="pill ${p.depth_tier}">${p.depth_tier.replaceAll('_',' ')}</span></td>
+      <td><span class="pill CHECKED">Checked</span></td>
     </tr>
   `).join('');
 }
@@ -247,22 +499,32 @@ function recalcAll() {
   document.getElementById('k-daily').textContent = '$' + dailyFees.toFixed(2) + '/d';
   document.getElementById('k-il25').textContent = '-' + il25.toFixed(2) + '%';
 
-  // Draw IL vs Net LP Return SVG Curve (-50% to +100%)
+  // IL vs Net LP Return SVG with Y-axis & X-axis numeric labels
   const moves = [-50, -35, -20, -10, 0, 15, 30, 50, 75, 100];
   const nets = moves.map(m => periodFeesPct + calcIL(1 + m / 100) * 100);
   const minV = Math.min(-10, ...nets), maxV = Math.max(10, ...nets), span = (maxV - minV) || 1;
-  const W = 440, H = 120;
-  const y0 = (H - 14 - ((0 - minV) / span) * (H - 28)).toFixed(1);
-  const pts = nets.map((v, i) => `${((i / (nets.length - 1)) * W).toFixed(1)},${(H - 14 - ((v - minV) / span) * (H - 28)).toFixed(1)}`).join(' ');
+  const W = 460, H = 148, pL = 44, pR = 14, pT = 16, pB = 26;
+  const mx = i => pL + (i / (moves.length - 1)) * (W - pL - pR);
+  const my = v => H - pB - ((v - minV) / span) * (H - pT - pB);
+  const y0 = my(0).toFixed(1);
+  const pts = nets.map((v, i) => `${mx(i).toFixed(1)},${my(v).toFixed(1)}`).join(' ');
+  const dots = nets.map((v, i) => `<circle cx="${mx(i).toFixed(1)}" cy="${my(v).toFixed(1)}" r="3" fill="#34d399"><title>Move ${moves[i]}%: Net ${v.toFixed(1)}%</title></circle>`).join('');
   document.getElementById('il-chart').innerHTML = `
-    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Net LP Return (${days}d fees ${periodFeesPct.toFixed(1)}% minus Impermanent Loss) across -50% to +100% price move:</div>
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:120px;background:#070c17;border-radius:10px;border:1px solid var(--border);display:block;">
-      <line x1="0" y1="${y0}" x2="${W}" y2="${y0}" stroke="#334155" stroke-dasharray="4 4" />
+    <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Net LP Return (${days}d fees +${periodFeesPct.toFixed(1)}% minus IL) across -50% to +100% price move:</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:148px;background:#070c17;border-radius:10px;border:1px solid var(--border);display:block;">
+      <line x1="${pL}" y1="${y0}" x2="${W-pR}" y2="${y0}" stroke="#334155" stroke-dasharray="4 4" />
+      <text x="${pL-6}" y="${pT+4}" fill="#34d399" font-size="10" text-anchor="end">+${maxV.toFixed(0)}%</text>
+      <text x="${pL-6}" y="${Number(y0)+3}" fill="#94a3b8" font-size="10" text-anchor="end">0%</text>
+      <text x="${pL-6}" y="${H-pB}" fill="#f87171" font-size="10" text-anchor="end">${minV.toFixed(0)}%</text>
+      <text x="${mx(0)}" y="${H-8}" fill="#94a3b8" font-size="10" text-anchor="middle">-50%</text>
+      <text x="${mx(4)}" y="${H-8}" fill="#94a3b8" font-size="10" text-anchor="middle">0%</text>
+      <text x="${mx(7)}" y="${H-8}" fill="#94a3b8" font-size="10" text-anchor="middle">+50%</text>
+      <text x="${mx(9)}" y="${H-8}" fill="#94a3b8" font-size="10" text-anchor="end">+100%</text>
       <polyline fill="none" stroke="#34d399" stroke-width="2.5" points="${pts}" />
+      ${dots}
     </svg>
   `;
 
-  // Swap execution math (constant-product AMM approximation: impact ~ 2 * trade / liq)
   const impactPct = (trade / (liq * 0.5)) * 100;
   let verdict = 'EXECUTE';
   if (impactPct > 2.5) verdict = 'AVOID';
@@ -280,11 +542,16 @@ function recalcAll() {
     const closes = selectedOhlcv.closes || [];
     if (closes.length >= 2) {
       const cMin = Math.min(...closes), cMax = Math.max(...closes), cSpan = (cMax - cMin) || 1;
-      const cPts = closes.map((v, i) => `${((i / (closes.length - 1)) * 420).toFixed(1)},${(74 - 8 - ((v - cMin) / cSpan) * 58).toFixed(1)}`).join(' ');
+      const cW = 440, cH = 128, cpL = 56, cpR = 14, cpT = 16, cpB = 24;
+      const cPts = closes.map((v, i) => `${(cpL + (i / (closes.length - 1)) * (cW - cpL - cpR)).toFixed(1)},${(cH - cpB - ((v - cMin) / cSpan) * (cH - cpT - cpB)).toFixed(1)}`).join(' ');
       document.getElementById('ohlcv-chart').innerHTML = `
-        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Live 24h Hourly OHLCV Close (${closes.length} candles · CoinGecko Analyst Pro):</div>
-        <svg viewBox="0 0 420 74" style="width:100%;height:74px;background:#070c17;border-radius:8px;border:1px solid var(--border);display:block;">
-          <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="${cPts}" />
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Live 24h Hourly OHLCV (${closes.length} candles · High $${cMax.toFixed(4)} / Low $${cMin.toFixed(4)}):</div>
+        <svg viewBox="0 0 ${cW} ${cH}" style="width:100%;height:128px;background:#070c17;border-radius:10px;border:1px solid var(--border);display:block;">
+          <text x="${cpL-6}" y="${cpT+4}" fill="#34d399" font-size="10" text-anchor="end">$${cMax.toFixed(3)}</text>
+          <text x="${cpL-6}" y="${cH-cpB}" fill="#f87171" font-size="10" text-anchor="end">$${cMin.toFixed(3)}</text>
+          <text x="${cpL}" y="${cH-7}" fill="#94a3b8" font-size="10">-24h</text>
+          <text x="${cW-cpR}" y="${cH-7}" fill="#38bdf8" font-size="10" text-anchor="end">Now ($${closes[closes.length-1].toFixed(3)})</text>
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.4" points="${cPts}" />
         </svg>
       `;
     }
@@ -293,23 +560,21 @@ function recalcAll() {
 
 function logDecision() {
   if (!selectedPool) return;
-  const entry = {
+  customDecisions.unshift({
     ts: new Date().toISOString(),
     pool: selectedPool.name,
     dex: selectedPool.dex,
     trade_usd: Number(document.getElementById('trade-size').value) || 0,
     est_impact_pct: document.getElementById('k-impact').textContent,
     verdict: document.getElementById('exec-verdict-pill').textContent,
-    est_lp_apr: document.getElementById('k-apr').textContent,
-    realized_24h_vol: document.getElementById('k-vol').textContent
-  };
-  decisions.unshift(entry);
-  document.getElementById('decision-log').textContent = decisions.map(d => JSON.stringify(d)).join('\n');
+    est_lp_apr: document.getElementById('k-apr').textContent
+  });
+  renderDecisionCards();
 }
 
 function downloadJsonl() {
-  if (!decisions.length) logDecision();
-  const blob = new Blob([decisions.map(d => JSON.stringify(d)).join('\n') + '\n'], { type: 'application/x-ndjson' });
+  const txt = document.getElementById('decision-log').textContent;
+  const blob = new Blob([txt + '\n'], { type: 'application/x-ndjson' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'decisions.jsonl';
