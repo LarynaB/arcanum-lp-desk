@@ -31,4 +31,9 @@ python3 -c "import asyncio; from desk_engine import fetch_lp_pools; print(asynci
 
 ## Screenshots & Demo Video
 - Demo video (<= 3 min): _Coming soon_
-- Screenshots: _Coming soon_
+
+### 1. LP Position Planner, Impermanent Loss Curve & Swap Execution Guard
+![Arcanum LP & Execution Desk Workbench](screenshots/01_lp_workbench.png)
+
+### 2. Live Solana Megafilter Pools & Verifiable CoinGecko API Call Trace (`c1`–`c3`)
+![Solana Megafilter Pools & API Trace](screenshots/02_pools_and_trace.png)
