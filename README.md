@@ -30,7 +30,7 @@ python3 -c "import asyncio; from desk_engine import fetch_lp_pools; print(asynci
 ```
 
 ## Screenshots & Demo Video
-- Demo video (<= 3 min): _Coming soon_
+- **Demo video (<= 3 min)**: https://youtu.be/S5fWwL0WcTg
 
 ### 1. LP Position Planner, Labeled IL Curve, Swap Execution Guard & Log-Log Scatter Plot
 ![Arcanum LP & Execution Desk Workbench](screenshots/01_lp_workbench.png)
