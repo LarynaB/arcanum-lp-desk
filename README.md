@@ -43,3 +43,5 @@ python3 -c "import asyncio; from desk_engine import fetch_lp_pools; print(asynci
 
 ### 4. Live Solana Megafilter Pools & Verifiable CoinGecko API Call Trace (`c1`–`c3`)
 ![Solana Megafilter Pools & API Trace](screenshots/04_pools_and_trace.png)
+
+Data powered by CoinGecko API (https://www.coingecko.com/en/api).
