@@ -19,11 +19,8 @@
   .cg-badge { font-size:12px; font-weight:700; color:var(--cg); border:1px solid rgba(141,198,63,.45); background:rgba(141,198,63,.1); padding:5px 12px; border-radius:999px; text-decoration:none; }
   .cg-attr { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; border:1px solid rgba(141,198,63,.45); background:rgba(141,198,63,.08); padding:4px 12px; border-radius:999px; }
   .cg-attr img { height:18px; width:auto; display:block; }
-  .extras { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:18px; }
-  .extras > summary { cursor:pointer; font-weight:800; color:var(--muted); font-size:13px; letter-spacing:.02em; }
-  .extras[open] > summary { margin-bottom:14px; color:#fff; }
-  .assump { margin-top:10px; font-size:12px; color:var(--muted); }
-  .assump summary { cursor:pointer; font-weight:700; }
+  .assump { margin-top:12px; font-size:12px; color:var(--muted); }
+  .assump h3 { margin:0 0 6px; font-size:12px; font-weight:800; color:#fff; text-transform:uppercase; letter-spacing:.05em; }
   .assump li { margin:4px 0; }
   .bt-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:10px 0; }
   .bt-win { background:#070c17; border:1px solid var(--border); border-radius:12px; padding:12px; }
@@ -122,7 +119,7 @@
   </div>
 
   <h1>📐 Arcanum <span>LP &amp; Execution Desk</span></h1>
-  <p class="sub" style="margin-bottom:10px;">Solana LP position planner: a real fees-vs-impermanent-loss backtest from daily CoinGecko history, a same-pair pool comparison, an IL curve and a swap slippage guard. Screener-style check cards, a decision log and a Telegram preview sit under Extras. Powered live by the CoinGecko API.</p>
+  <p class="sub" style="margin-bottom:10px;">Solana LP position planner: a real fees-vs-impermanent-loss backtest from daily CoinGecko history, a same-pair pool comparison, an IL curve and a swap slippage guard. Screener-style check cards, a weighted score card, a decision log and a Telegram preview are shown in full below. Powered live by the CoinGecko API.</p>
   <div style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);border-radius:10px;padding:7px 14px;margin-bottom:16px;display:inline-block;">💡 Click any pool dot, check card, or table row below to load its live 24h OHLCV &amp; IL Curve</div>
 
   <!-- INTERACTIVE LP + EXECUTION WORKBENCH -->
@@ -174,7 +171,7 @@
     <div id="bt-kpis" class="bt-grid"></div>
     <div id="bt-quality"></div>
     <div id="bt-chart"></div>
-    <details class="assump"><summary>Assumptions (read these)</summary><ul id="bt-assume"></ul></details>
+    <div class="assump"><h3>Assumptions</h3><ul id="bt-assume"></ul></div>
   </div>
 
   <div class="card" id="pair-card" style="margin-bottom:18px;">
@@ -217,7 +214,6 @@
     <div class="rwa-card"><div class="meta">Loading xStocks tokenized equities...</div></div>
   </div>
 
-  <details id="extras" class="extras"><summary>Extras: screener check cards, weighted score card, decision log and Telegram alert preview</summary>
   <!-- TOP TRADER & MOMENTUM CHECK CARDS -->
   <div class="sec-title"><span>Top Screened Pool Check Cards (Depth · Flow · Execution Readiness)</span><span style="color:var(--muted);">Live CoinGecko Megafilter</span></div>
   <div class="checks-grid" id="check-cards"></div>
@@ -256,7 +252,6 @@
     </div>
   </div>
 
-  </details>
 
   <!-- VERIFIABLE API CALL TRACE -->
   <div class="trace-box">
@@ -789,7 +784,6 @@ function recalcAll() {
 
 function logDecision() {
   if (!selectedPool) return;
-  const ex = document.getElementById('extras'); if (ex) ex.open = true;
   const tradeUsd = Number(document.getElementById('trade-size').value) || 0;
   const verdict = document.getElementById('exec-verdict-pill').textContent;
   customDecisions.unshift({

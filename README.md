@@ -50,7 +50,7 @@ Open http://localhost:8000. Without a key the page shows a clear 'No CoinGecko A
 ## How this differs from the Builder Kit recipes
 - The product is an LP planner: a real fees-versus-impermanent-loss backtest and a same-pair pool comparison. The Builder Kit Screener recipe has neither.
 - The swap execution-risk guard sizes a safe trade from constant-product price impact.
-- The screener-style check cards, weighted score card, decision log and Telegram preview are collapsed under Extras and are not the product.
+- The page also shows screener-style check cards, a weighted score card, a decision log and a Telegram preview in full view.
 
 ## Screenshots & Demo Video
 - **Demo video (<= 3 min)**: https://youtu.be/S5fWwL0WcTg
