@@ -7,7 +7,7 @@ Built for the **CoinGecko API × Superteam Solana "Long Tail" Hackathon (Trading
 - **Attribution**: Data powered by [CoinGecko API](https://www.coingecko.com/en/api) · On-chain data provided by [GeckoTerminal](https://www.geckoterminal.com)
 
 ## Built from Dec 1, 2026
-Started Dec 3, 2026, inside the Dec 1–15 build window: Built from scratch as a standalone Trading & Financial Markets tool (`desk_engine.py`, `index.html`, LP Impermanent Loss simulator, Swap Execution-Risk calculator, and auditable `decisions.jsonl` export).
+Started Dec 3, 2026, inside the Dec 1–15 build window. Built from scratch as a standalone Trading & Financial Markets tool (`desk_engine.py`, `index.html`, LP Impermanent Loss simulator, Swap Execution-Risk calculator, and auditable `decisions.jsonl` export).
 
 ## How CoinGecko API Is Used
 | Endpoint | What it powers |
@@ -38,9 +38,9 @@ python server.py
 Open http://localhost:8000. Without a key the page shows a clear 'No CoinGecko API key found' message.
 
 ## How this differs from the Builder Kit recipes
-- the core product is an LP position planner with an impermanent loss curve and fee APR estimate, which no recipe has;
-- a swap execution-risk guard that sizes a safe trade from constant-product price impact;
-- the screener-style check cards and decision log are supporting extras, not the product.
+- The core product is an LP position planner with an impermanent loss curve and fee APR estimate, which no recipe has.
+- A swap execution-risk guard sizes a safe trade from constant-product price impact.
+- The screener-style check cards and decision log are supporting extras, not the product.
 
 ## Screenshots & Demo Video
 - **Demo video (<= 3 min)**: https://youtu.be/S5fWwL0WcTg

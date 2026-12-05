@@ -37,10 +37,12 @@ def _get_cg_key() -> str:
         val = os.getenv(var, "").strip()
         if val:
             return val
-    secrets_env = Path(__file__).resolve().parents[2] / "secrets" / ".env"
-    if secrets_env.is_file():
+    # Optional: read the CoinGecko key from a .env file next to this module (gitignored),
+    # or from the file named by COINGECKO_ENV_FILE. Only COINGECKO_* key names are read; the value is never logged.
+    env_file = Path(os.getenv("COINGECKO_ENV_FILE", "").strip() or (Path(__file__).resolve().parent / ".env"))
+    if env_file.is_file():
         try:
-            for line in secrets_env.read_text(encoding="utf-8", errors="ignore").splitlines():
+            for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
                 line = line.strip()
                 if not line or line.startswith("#") or "=" not in line:
                     continue
