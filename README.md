@@ -1,6 +1,6 @@
 # Arcanum LP & Execution Desk
 
-**Solana LP Position Planner, Impermanent Loss Simulator & Swap Execution-Risk Calculator**  
+**Solana LP Position Planner with a real fees-vs-impermanent-loss backtest, a same-pair pool comparison and a swap execution-risk guard**  
 Built for the **CoinGecko API × Superteam Solana "Long Tail" Hackathon (Trading & Financial Markets Track, Dec 1–15, 2026)**.
 
 - **Live App**: https://arcanumfleet.tech/lpdesk
@@ -12,13 +12,23 @@ Started Dec 3, 2026, inside the Dec 1–15 build window. Built from scratch as a
 ## How CoinGecko API Is Used
 | Endpoint | What it powers |
 | --- | --- |
-| `GET /onchain/pools/megafilter?networks=solana` | live Solana LP pool screen (>= $50K liquidity and 24h volume) |
+| `GET /onchain/pools/megafilter?networks=solana` | live Solana pool screen (>= $50K liquidity and 24h volume) |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/day?currency=token` | up to 30 days of daily price and volume that drive the LP backtest (fees vs impermanent loss) |
+| `GET /onchain/networks/solana/pools/{pool}` | pool liquidity and token pair for the backtest |
+| `GET /onchain/networks/solana/tokens/{mint}/pools` | finds every real pool for the same pair (matched by exact mint) for the comparison table |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour` | 24h candles and realized volatility |
 | `GET /coins/markets?category=xstocks-ecosystem` | tokenized stocks lane (NVDAx, TSLAx and more) |
-| `GET /onchain/networks/solana/pools/{pool}/ohlcv/hour` | 24h candles, realized volatility and price range next to the impermanent loss curve |
 | `GET /onchain/networks/solana/tokens/{mint}/info` | token security (GT Score, mint and freeze authority, holders) |
 | `GET /onchain/networks/solana/tokens/{mint}/top_traders` | smart money check |
 
 Every live call (c1, c2, ...) shows its path, HTTP status, latency and a raw JSON sample.
+
+## The LP backtest
+- for a selected pool it replays real daily history for the last 7 and 30 days and reports fees earned, impermanent loss, net return versus simply holding, and annualized fee APR;
+- the fee tier is an assumption because CoinGecko returns no per-pool fee, so the default is a documented heuristic (0.01% stable pairs, about 0.25% for flat-fee AMMs, otherwise 0.04% / 0.25% / 1.00% by pool size) that you can override;
+- liquidity is held at today's value and the math is full-range constant-product, so concentrated-liquidity pools are approximated;
+- fee APRs that come from a volume spike are flagged instead of being shown as a sustainable yield;
+- the same-pair table ranks every real pool for the pair by backtested net return.
 
 ## How Solana Is Used
 - Live Solana DEX pool depth, volume-to-liquidity ratio, fee APR estimation, constant-product price impact sizing (`Safe 1% Max Clip`), and Solana tokenized equities (`xStocks`).
@@ -38,9 +48,9 @@ python server.py
 Open http://localhost:8000. Without a key the page shows a clear 'No CoinGecko API key found' message.
 
 ## How this differs from the Builder Kit recipes
-- The core product is an LP position planner with an impermanent loss curve and fee APR estimate, which no recipe has.
-- A swap execution-risk guard sizes a safe trade from constant-product price impact.
-- The screener-style check cards and decision log are supporting extras, not the product.
+- The product is an LP planner: a real fees-versus-impermanent-loss backtest and a same-pair pool comparison. The Builder Kit Screener recipe has neither.
+- The swap execution-risk guard sizes a safe trade from constant-product price impact.
+- The screener-style check cards, weighted score card, decision log and Telegram preview are collapsed under Extras and are not the product.
 
 ## Screenshots & Demo Video
 - **Demo video (<= 3 min)**: https://youtu.be/S5fWwL0WcTg
