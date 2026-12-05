@@ -19,6 +19,23 @@
   .cg-badge { font-size:12px; font-weight:700; color:var(--cg); border:1px solid rgba(141,198,63,.45); background:rgba(141,198,63,.1); padding:5px 12px; border-radius:999px; text-decoration:none; }
   .cg-attr { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--muted); text-decoration:none; border:1px solid rgba(141,198,63,.45); background:rgba(141,198,63,.08); padding:4px 12px; border-radius:999px; }
   .cg-attr img { height:18px; width:auto; display:block; }
+  .extras { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:12px 16px; margin-bottom:18px; }
+  .extras > summary { cursor:pointer; font-weight:800; color:var(--muted); font-size:13px; letter-spacing:.02em; }
+  .extras[open] > summary { margin-bottom:14px; color:#fff; }
+  .assump { margin-top:10px; font-size:12px; color:var(--muted); }
+  .assump summary { cursor:pointer; font-weight:700; }
+  .assump li { margin:4px 0; }
+  .bt-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:10px 0; }
+  .bt-win { background:#070c17; border:1px solid var(--border); border-radius:12px; padding:12px; }
+  .bt-win h4 { margin:0 0 8px; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .bt-row { display:flex; justify-content:space-between; font-size:13px; padding:3px 0; border-bottom:1px solid rgba(30,41,59,.6); }
+  .bt-row b.pos { color:var(--green); } .bt-row b.neg { color:var(--red); }
+  .bt-flag { display:inline-block; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; margin:6px 0; }
+  .bt-flag.STEADY { background:rgba(52,211,153,.12); color:#34d399; border:1px solid rgba(52,211,153,.4); }
+  .bt-flag.SPIKE_DRIVEN, .bt-flag.HIGH_TURNOVER { background:rgba(251,191,36,.12); color:#fbbf24; border:1px solid rgba(251,191,36,.4); }
+  .bt-flag.LIMITED_HISTORY { background:rgba(148,163,184,.12); color:#94a3b8; border:1px solid rgba(148,163,184,.4); }
+  .bt-note { font-size:12px; color:var(--muted); margin:6px 0; }
+  @media (max-width:760px) { .bt-grid { grid-template-columns:1fr; } }
   .src-badge { font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid rgba(52,211,153,.4); background:rgba(52,211,153,.1); color:var(--green); }
   .meta-pill { font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:999px; border:1px solid rgba(167,139,250,.4); background:rgba(167,139,250,.1); color:#c4b5fd; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
 
@@ -105,7 +122,7 @@
   </div>
 
   <h1>📐 Arcanum <span>LP &amp; Execution Desk</span></h1>
-  <p class="sub" style="margin-bottom:10px;">Solana LP Position Planner, Impermanent Loss Simulator, Swap Slippage Guard, Weighted Risk Scorer, Auditable Decision Log &amp; Telegram Alert Preview — powered live by CoinGecko Analyst Pro.</p>
+  <p class="sub" style="margin-bottom:10px;">Solana LP position planner: a real fees-vs-impermanent-loss backtest from daily CoinGecko history, a same-pair pool comparison, an IL curve and a swap slippage guard. Screener-style check cards, a decision log and a Telegram preview sit under Extras. Powered live by the CoinGecko API.</p>
   <div style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);border-radius:10px;padding:7px 14px;margin-bottom:16px;display:inline-block;">💡 Click any pool dot, check card, or table row below to load its live 24h OHLCV &amp; IL Curve</div>
 
   <!-- INTERACTIVE LP + EXECUTION WORKBENCH -->
@@ -113,18 +130,20 @@
     <div class="card">
       <h2><span>LP Position Planner &amp; IL Curve</span><span id="sel-pool-name" style="color:#fff;">Select a pool below</span></h2>
       <div class="controls">
-        <label class="ctl">LP Deposit (USD)<input id="lp-deposit" type="number" value="10000" min="100" step="500" oninput="recalcAll()"></label>
+        <label class="ctl">LP Deposit (USD)<input id="lp-deposit" type="number" value="10000" min="100" step="500" oninput="recalcAll();scheduleBacktest()"></label>
         <label class="ctl">Fee Tier
-          <select id="lp-fee" onchange="recalcAll()">
+          <select id="lp-fee" onchange="recalcAll();scheduleBacktest()">
+            <option value="0" selected>Auto (assumed by pair and pool size)</option>
+            <option value="0.0001">0.01% (Stable pairs)</option>
             <option value="0.0005">0.05% (Stable/CLMM)</option>
-            <option value="0.0025" selected>0.25% (Standard AMM)</option>
+            <option value="0.0025">0.25% (Standard AMM)</option>
             <option value="0.01">1.00% (Volatile Long-Tail)</option>
           </select>
         </label>
         <label class="ctl">Hold Horizon (Days)<input id="lp-days" type="number" value="30" min="1" max="365" oninput="recalcAll()"></label>
       </div>
       <div class="kpis">
-        <div class="kpi"><b id="k-apr" style="color:var(--green)">—</b><span>Est. Fee APR</span></div>
+        <div class="kpi"><b id="k-apr" style="color:var(--green)">—</b><span id="k-apr-label">Est. Fee APR</span></div>
         <div class="kpi"><b id="k-daily">—</b><span>Est. Daily Fees</span></div>
         <div class="kpi"><b id="k-vol" style="color:var(--gold)">—</b><span>24h Realized Vol</span></div>
         <div class="kpi"><b id="k-il25" style="color:var(--red)">—</b><span>IL at ±25% Move</span></div>
@@ -148,12 +167,57 @@
     </div>
   </div>
 
+  <!-- REAL LP BACKTEST -->
+  <div class="card" id="bt-card" style="margin-bottom:18px;">
+    <h2><span>Fees vs Impermanent Loss: Real Daily Backtest</span><span id="bt-pool" style="color:#fff;">Select a pool</span></h2>
+    <div id="bt-status" class="bt-note">Pick a pool in the table below. The backtest replays real daily CoinGecko OHLCV and volume.</div>
+    <div id="bt-kpis" class="bt-grid"></div>
+    <div id="bt-quality"></div>
+    <div id="bt-chart"></div>
+    <details class="assump"><summary>Assumptions (read these)</summary><ul id="bt-assume"></ul></details>
+  </div>
+
+  <div class="card" id="pair-card" style="margin-bottom:18px;">
+    <h2><span>Same-Pair Pool Comparison</span><span id="pair-name" style="color:#fff;"></span></h2>
+    <div id="pair-body" class="bt-note">Compares every real pool for the selected token pair (matched by exact token mint) on backtested net return versus holding.</div>
+    <div id="pair-note" class="bt-note"></div>
+  </div>
+
+  <!-- MEGAFILTER SOLANA POOLS TABLE -->
+  <div class="sec-title"><span>⚡ Live Solana DEX Pools (CoinGecko Analyst Megafilter · Click any row to load OHLCV &amp; IL Curve)</span><span>RESULT: CHECKED</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Solana Pool</th>
+          <th>DEX</th>
+          <th>Liquidity</th>
+          <th>24h Volume</th>
+          <th>Vol / Liq</th>
+          <th title="Fee APR from the real 30-day backtest. Select a pool to compute it.">Fee APR (30d backtest)</th>
+          <th>Safe 1% Clip</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody id="pool-rows">
+        <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">Loading Solana Megafilter pools via CoinGecko Analyst Pro...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <!-- LIQUIDITY VS 24H VOLUME SCATTER PLOT -->
   <div class="card" style="margin-bottom:18px;">
     <h2><span>Liquidity vs. 24h Volume Map</span></h2>
     <div id="scatter-chart"></div>
   </div>
 
+  <!-- TOKENIZED STOCKS / RWA LANE -->
+  <div class="sec-title" style="color:var(--gold);"><span>🏛️ Solana Tokenized Stocks Lane (xStocks Ecosystem · CoinGecko RWA)</span><span>RESULT: CHECKED</span></div>
+  <div class="rwa-grid" id="rwa-grid">
+    <div class="rwa-card"><div class="meta">Loading xStocks tokenized equities...</div></div>
+  </div>
+
+  <details id="extras" class="extras"><summary>Extras: screener check cards, weighted score card, decision log and Telegram alert preview</summary>
   <!-- TOP TRADER & MOMENTUM CHECK CARDS -->
   <div class="sec-title"><span>Top Screened Pool Check Cards (Depth · Flow · Execution Readiness)</span><span style="color:var(--muted);">Live CoinGecko Megafilter</span></div>
   <div class="checks-grid" id="check-cards"></div>
@@ -192,33 +256,7 @@
     </div>
   </div>
 
-  <!-- TOKENIZED STOCKS / RWA LANE -->
-  <div class="sec-title" style="color:var(--gold);"><span>🏛️ Solana Tokenized Stocks Lane (xStocks Ecosystem · CoinGecko RWA)</span><span>RESULT: CHECKED</span></div>
-  <div class="rwa-grid" id="rwa-grid">
-    <div class="rwa-card"><div class="meta">Loading xStocks tokenized equities...</div></div>
-  </div>
-
-  <!-- MEGAFILTER SOLANA POOLS TABLE -->
-  <div class="sec-title"><span>⚡ Live Solana DEX Pools (CoinGecko Analyst Megafilter · Click any row to load OHLCV &amp; IL Curve)</span><span>RESULT: CHECKED</span></div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Solana Pool</th>
-          <th>DEX</th>
-          <th>Liquidity</th>
-          <th>24h Volume</th>
-          <th>Vol / Liq</th>
-          <th>Est. 25bps APR</th>
-          <th>Safe 1% Clip</th>
-          <th>Result</th>
-        </tr>
-      </thead>
-      <tbody id="pool-rows">
-        <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">Loading Solana Megafilter pools via CoinGecko Analyst Pro...</td></tr>
-      </tbody>
-    </table>
-  </div>
+  </details>
 
   <!-- VERIFIABLE API CALL TRACE -->
   <div class="trace-box">
@@ -249,9 +287,156 @@ let selectedOhlcv = null;
 let baseCalls = [];
 let customDecisions = [];
 let tgSelectedIdx = 0;
+let selectedBt = null, selectedOhlcvCall = null, btTimer = null, btReq = 0;
 
 function calcIL(priceRatio) {
   return (2 * Math.sqrt(priceRatio)) / (1 + priceRatio) - 1;
+}
+
+
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const pct = (v, d = 2) => (v == null || isNaN(v)) ? '—' : (v >= 0 ? '+' : '') + Number(v).toFixed(d) + '%';
+const sgn = (v) => (v == null || isNaN(v)) ? '' : (v >= 0 ? 'pos' : 'neg');
+
+function aprCell(p) {
+  // Honest per-pool number: only the selected pool has a backtest. A raw 24h volume snapshot is not shown as a yield.
+  if (selectedBt && selectedBt.ok && selectedBt.pool.address === p.pool_address) {
+    const w = selectedBt.windows['30'] || selectedBt.windows['7'];
+    if (w) return Number(w.fees_apr_pct).toLocaleString(undefined, {maximumFractionDigits: 0}) + '% <span style="color:var(--muted);font-size:11px">(' + w.days + 'd backtest)</span>';
+  }
+  const turn = Number(p.vol_to_liq || 0) > 3 ? ' <span title="24h volume is more than 3x liquidity: high turnover, normal for concentrated majors but a one-day snapshot is not a yield" style="color:#fbbf24">⚠ high turnover</span>' : '';
+  return '<span style="color:var(--muted)">click row to backtest</span>' + turn;
+}
+
+function currentFeeBps() { return Math.round((Number(document.getElementById('lp-fee').value) || 0) * 10000); }  // 0 = auto
+function currentDeposit() { return Math.max(100, Number(document.getElementById('lp-deposit').value) || 10000); }
+
+function btWindow() {
+  if (!selectedBt || !selectedBt.ok || !selectedPool) return null;
+  if (selectedBt.pool.address !== selectedPool.pool_address) return null;
+  if (selectedBt.fee_bps_requested !== currentFeeBps() || Math.abs(selectedBt.deposit_usd - currentDeposit()) > 1) return null;
+  return selectedBt.windows['30'] || selectedBt.windows['7'] || null;
+}
+
+function scheduleBacktest() {
+  clearTimeout(btTimer);
+  btTimer = setTimeout(loadBacktest, 450);
+}
+
+async function loadBacktest() {
+  if (!selectedPool) return;
+  const req = ++btReq;
+  const addr = selectedPool.pool_address, fb = currentFeeBps(), dep = currentDeposit();
+  document.getElementById('bt-pool').textContent = `${selectedPool.name} (${selectedPool.dex})`;
+  document.getElementById('bt-status').textContent = 'Loading real daily history from CoinGecko...';
+  try {
+    const r = await fetch(`/api/lpdesk/backtest?pool_address=${encodeURIComponent(addr)}&fee_bps=${fb}&deposit_usd=${dep}`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (req !== btReq) return;
+    selectedBt = d;
+    renderBacktest();
+    renderPoolTable();
+    recalcAll();
+    renderTrace([...baseCalls, ...(selectedOhlcvCall ? [selectedOhlcvCall] : []), ...((d && d.api_calls) || [])]);
+    loadPair(req, addr, fb, dep);
+  } catch (e) {
+    if (req !== btReq) return;
+    selectedBt = null;
+    document.getElementById('bt-kpis').innerHTML = '';
+    document.getElementById('bt-chart').innerHTML = '';
+    document.getElementById('bt-quality').innerHTML = '';
+    document.getElementById('bt-status').textContent = 'The backtest service is not available on this deployment yet (' + e.message + '). The numbers below fall back to a 24h snapshot, labelled as such. Run the repo locally with python server.py to see the full backtest.';
+  }
+}
+
+async function loadPair(req, addr, fb, dep) {
+  const body = document.getElementById('pair-body');
+  body.textContent = 'Finding every real pool for this pair...';
+  document.getElementById('pair-note').textContent = '';
+  try {
+    const r = await fetch(`/api/lpdesk/pair?pool_address=${encodeURIComponent(addr)}&fee_bps=${fb}&deposit_usd=${dep}`);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (req !== btReq) return;
+    renderPair(d);
+    renderTrace([...baseCalls, ...(selectedOhlcvCall ? [selectedOhlcvCall] : []), ...((selectedBt && selectedBt.api_calls) || []), ...((d && d.api_calls) || [])]);
+  } catch (e) {
+    if (req !== btReq) return;
+    body.textContent = 'Pair comparison is not available on this deployment yet (' + e.message + ').';
+  }
+}
+
+function renderPair(d) {
+  const body = document.getElementById('pair-body');
+  if (!d || !d.ok) { body.textContent = (d && d.error) || 'No comparison available.'; return; }
+  document.getElementById('pair-name').textContent = d.pair || '';
+  const rows = (d.pools || []).map(p => `
+    <tr class="${p.selected ? 'selected' : ''}">
+      <td><b>#${p.rank}</b></td>
+      <td>${esc(p.dex)}${p.selected ? ' <span style="color:var(--accent)">(selected)</span>' : ''}<br><span style="font-size:11px;color:var(--muted)">${esc((p.address || '').slice(0, 8))}...${esc((p.address || '').slice(-6))}</span></td>
+      <td>${fmtUsd(p.liquidity_usd)}</td>
+      <td>${fmtUsd(p.volume_24h_usd)}</td>
+      <td class="${sgn(p.net_7d_pct)}">${pct(p.net_7d_pct)}</td>
+      <td class="${sgn(p.net_30d_pct)}">${pct(p.net_30d_pct)}</td>
+      <td title="${esc(p.fee_note)}">${(Number(p.fee_bps) / 100).toFixed(2)}%</td>\n      <td>${p.fees_apr_30d_pct == null ? '—' : Number(p.fees_apr_30d_pct).toLocaleString(undefined, {maximumFractionDigits: 0}) + '%'}</td>
+      <td><span class="bt-flag ${esc(p.apr_quality)}">${esc(String(p.apr_quality).replaceAll('_', ' '))}</span></td>
+    </tr>`).join('');
+  body.innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>Rank</th><th>DEX / Pool</th><th>Liquidity</th><th>24h Volume</th><th>Net vs HODL 7d</th><th>Net vs HODL 30d</th><th>Assumed fee</th><th>Fee APR 30d</th><th>Yield quality</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  document.getElementById('pair-note').textContent = d.note || '';
+}
+
+function renderBacktest() {
+  const d = selectedBt;
+  if (!d || !d.ok) {
+    document.getElementById('bt-status').textContent = (d && d.error) || 'No backtest data for this pool.';
+    return;
+  }
+  document.getElementById('bt-pool').textContent = `${d.pool.name} (${d.pool.dex})`;
+  document.getElementById('bt-status').textContent = `${d.days_available} complete days of CoinGecko history · fee tier assumed at ${(d.fee_bps / 100).toFixed(2)}% (${esc(d.fee_source)}) · $${Number(d.deposit_usd).toLocaleString()} position · pool liquidity ${fmtUsd(d.pool.liquidity_usd)}`;
+  const win = (n) => {
+    const w = d.windows[String(n)];
+    if (!w) return `<div class="bt-win"><h4>${n}-day window</h4><div class="bt-note">Not enough history for this window.</div></div>`;
+    return `<div class="bt-win"><h4>Last ${w.days} days</h4>
+      <div class="bt-row"><span>Fees earned</span><b class="pos">${pct(w.fees_pct)}</b></div>
+      <div class="bt-row"><span>Impermanent loss</span><b class="${sgn(w.il_pct)}">${pct(w.il_pct)}</b></div>
+      <div class="bt-row"><span>Net vs holding</span><b class="${sgn(w.net_pct)}">${pct(w.net_pct)}</b></div>
+      <div class="bt-row"><span>Fee APR (annualized)</span><b>${Number(w.fees_apr_pct).toLocaleString(undefined, {maximumFractionDigits: 0})}%</b></div>
+      <div class="bt-row"><span>Net APR (annualized)</span><b class="${sgn(w.net_apr_pct)}">${Number(w.net_apr_pct).toLocaleString(undefined, {maximumFractionDigits: 0})}%</b></div>
+      <div class="bt-row"><span>Price move</span><b class="${sgn(w.price_change_pct)}">${pct(w.price_change_pct)}</b></div>
+    </div>`;
+  };
+  document.getElementById('bt-kpis').innerHTML = win(7) + win(30);
+  const q = d.apr_quality || {};
+  document.getElementById('bt-quality').innerHTML = `<span class="bt-flag ${esc(q.flag)}">${esc(String(q.flag || '').replaceAll('_', ' '))}</span> <span class="bt-note">${esc(q.reason || '')}</span>`;
+  document.getElementById('bt-assume').innerHTML = (d.assumptions || []).map(a => `<li>${esc(a)}</li>`).join('');
+
+  const ser = d.series || [];
+  if (ser.length >= 2) {
+    const W = 760, H = 210, pL = 52, pR = 16, pT = 18, pB = 30;
+    const vals = ser.flatMap(x => [x.cum_fees_pct, x.il_pct, x.net_pct, 0]);
+    const lo = Math.min(...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
+    const mx = i => pL + (i / (ser.length - 1)) * (W - pL - pR);
+    const my = v => H - pB - ((v - lo) / span) * (H - pT - pB);
+    const line = (k, col) => `<polyline fill="none" stroke="${col}" stroke-width="2.4" points="${ser.map((x, i) => mx(i).toFixed(1) + ',' + my(x[k]).toFixed(1)).join(' ')}" />`;
+    const dt = (ts) => new Date(ts * 1000).toISOString().slice(5, 10);
+    document.getElementById('bt-chart').innerHTML = `
+      <div style="font-size:11px;color:var(--muted);margin:8px 0 4px;">Cumulative over the last ${ser.length} days, as % of the starting position:
+        <span style="color:#34d399">■ fees</span> <span style="color:#f87171">■ impermanent loss</span> <span style="color:#38bdf8">■ net vs holding</span></div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;background:#070c17;border-radius:10px;border:1px solid var(--border);display:block;">
+        <line x1="${pL}" y1="${my(0).toFixed(1)}" x2="${W - pR}" y2="${my(0).toFixed(1)}" stroke="#334155" stroke-dasharray="4 4" />
+        <text x="${pL - 6}" y="${pT + 4}" fill="#94a3b8" font-size="10" text-anchor="end">${hi.toFixed(1)}%</text>
+        <text x="${pL - 6}" y="${(my(0) + 3).toFixed(1)}" fill="#94a3b8" font-size="10" text-anchor="end">0%</text>
+        <text x="${pL - 6}" y="${H - pB}" fill="#94a3b8" font-size="10" text-anchor="end">${lo.toFixed(1)}%</text>
+        <text x="${pL}" y="${H - 8}" fill="#94a3b8" font-size="10">${dt(ser[0].ts)}</text>
+        <text x="${W - pR}" y="${H - 8}" fill="#94a3b8" font-size="10" text-anchor="end">${dt(ser[ser.length - 1].ts)}</text>
+        ${line('cum_fees_pct', '#34d399')}${line('il_pct', '#f87171')}${line('net_pct', '#38bdf8')}
+      </svg>`;
+  }
 }
 
 async function init() {
@@ -487,7 +672,7 @@ function renderPoolTable() {
       <td>${fmtUsd(p.liquidity_usd)}</td>
       <td>${fmtUsd(p.volume_24h_usd)}</td>
       <td><b>${p.vol_to_liq}x</b></td>
-      <td class="pos">${p.est_apr_25bps}%</td>
+      <td class="pos">${aprCell(p)}</td>
       <td>${fmtUsd(p.safe_clip_1pct_usd)}</td>
       <td><span class="pill CHECKED">Checked</span></td>
     </tr>
@@ -496,6 +681,7 @@ function renderPoolTable() {
 
 async function selectPool(idx, notify = false) {
   selectedPool = allPools[idx];
+  selectedBt = null;
   renderPoolTable();
   document.getElementById('sel-pool-name').textContent = `${selectedPool.name} (${selectedPool.dex})`;
   if (notify) {
@@ -507,8 +693,10 @@ async function selectPool(idx, notify = false) {
   selectedOhlcv = await r.json();
   recalcAll();
   if (selectedOhlcv && selectedOhlcv.api_call) {
+    selectedOhlcvCall = selectedOhlcv.api_call;
     renderTrace([...baseCalls, selectedOhlcv.api_call]);
   }
+  loadBacktest();
 }
 
 function recalcAll() {
@@ -519,13 +707,24 @@ function recalcAll() {
   const trade = Math.max(50, Number(document.getElementById('trade-size').value) || 5000);
 
   const liq = Math.max(1, selectedPool.liquidity_usd);
-  const share = dep / (liq + dep);
-  const dailyFees = selectedPool.volume_24h_usd * fee * share;
-  const apr = (dailyFees * 365 / dep) * 100;
-  const periodFeesPct = (dailyFees * days / dep) * 100;
+  const bw = btWindow();
+  let dailyFees, apr, periodFeesPct;
+  if (bw) {
+    const dailyFeePct = bw.fees_pct / bw.days;
+    dailyFees = dep * dailyFeePct / 100;
+    apr = bw.fees_apr_pct;
+    periodFeesPct = dailyFeePct * days;
+    document.getElementById('k-apr-label').textContent = `Fee APR (${bw.days}d backtest)`;
+  } else {
+    const share = dep / (liq + dep);
+    dailyFees = selectedPool.volume_24h_usd * fee * share;
+    apr = (dailyFees * 365 / dep) * 100;
+    periodFeesPct = (dailyFees * days / dep) * 100;
+    document.getElementById('k-apr-label').textContent = 'Fee APR (24h snapshot, assumed)';
+  }
   const il25 = Math.abs(calcIL(1.25) * 100);
 
-  document.getElementById('k-apr').textContent = apr.toFixed(1) + '%';
+  document.getElementById('k-apr').textContent = (apr > 1000 ? '>1,000' : apr.toFixed(1)) + '%' + ((bw && selectedBt.apr_quality && selectedBt.apr_quality.flag === 'SPIKE_DRIVEN') ? ' ⚠' : '');
   document.getElementById('k-daily').textContent = '$' + dailyFees.toFixed(2) + '/d';
   document.getElementById('k-il25').textContent = '-' + il25.toFixed(2) + '%';
 
@@ -590,6 +789,7 @@ function recalcAll() {
 
 function logDecision() {
   if (!selectedPool) return;
+  const ex = document.getElementById('extras'); if (ex) ex.open = true;
   const tradeUsd = Number(document.getElementById('trade-size').value) || 0;
   const verdict = document.getElementById('exec-verdict-pill').textContent;
   customDecisions.unshift({

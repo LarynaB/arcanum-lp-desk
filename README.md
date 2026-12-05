@@ -24,14 +24,14 @@ Started Dec 3, 2026, inside the Dec 1–15 build window. Built from scratch as a
 Every live call (c1, c2, ...) shows its path, HTTP status, latency and a raw JSON sample.
 
 ## The LP backtest
-- for a selected pool it replays real daily history for the last 7 and 30 days and reports fees earned, impermanent loss, net return versus simply holding, and annualized fee APR;
-- the fee tier is an assumption because CoinGecko returns no per-pool fee, so the default is a documented heuristic (0.01% stable pairs, about 0.25% for flat-fee AMMs, otherwise 0.04% / 0.25% / 1.00% by pool size) that you can override;
-- liquidity is held at today's value and the math is full-range constant-product, so concentrated-liquidity pools are approximated;
-- fee APRs that come from a volume spike are flagged instead of being shown as a sustainable yield;
-- the same-pair table ranks every real pool for the pair by backtested net return.
+- For a selected pool it replays real daily history for the last 7 and 30 days and reports fees earned, impermanent loss, net return versus simply holding, and annualized fee APR.
+- The fee tier is an assumption because CoinGecko returns no per-pool fee, so the default is a documented heuristic (0.01% stable pairs, about 0.25% for flat-fee AMMs, otherwise 0.04% / 0.25% / 1.00% by pool size) that you can override.
+- Liquidity is held at today's value and the math is full-range constant-product, so concentrated-liquidity pools are approximated. This is a backtest of history, not a forecast.
+- Fee APRs that come from a volume spike are flagged instead of being shown as a sustainable yield.
+- The same-pair table ranks every real pool for the pair by backtested net return.
 
 ## How Solana Is Used
-- Live Solana DEX pool depth, volume-to-liquidity ratio, fee APR estimation, constant-product price impact sizing (`Safe 1% Max Clip`), and Solana tokenized equities (`xStocks`).
+- Live Solana DEX pool depth, volume-to-liquidity ratio, backtested fee APR, constant-product price impact sizing (`Safe 1% Max Clip`), and Solana tokenized equities (`xStocks`).
 - Auditable `decisions.jsonl` log export for traders and LPs.
 
 ## Quickstart

@@ -66,6 +66,7 @@ def missing() -> JSONResponse:
     return JSONResponse(MISSING_KEY, status_code=503)
 
 from desk_engine import fetch_lp_pools, fetch_pool_ohlcv  # noqa: E402
+from lp_backtest import fetch_lp_backtest, fetch_pair_comparison  # noqa: E402
 
 app = FastAPI(title="Arcanum LP & Execution Desk", docs_url=None, redoc_url=None)
 
@@ -98,6 +99,20 @@ async def api_ohlcv(pool_address: str):
     if not has_key():
         return missing()
     return await fetch_pool_ohlcv(pool_address=pool_address)
+
+
+@app.get("/api/lpdesk/backtest")
+async def api_backtest(pool_address: str, fee_bps: float = 0.0, deposit_usd: float = 10000.0):
+    if not has_key():
+        return missing()
+    return await fetch_lp_backtest(pool_address=pool_address, fee_bps=fee_bps, deposit_usd=deposit_usd)
+
+
+@app.get("/api/lpdesk/pair")
+async def api_pair(pool_address: str, fee_bps: float = 0.0, deposit_usd: float = 10000.0):
+    if not has_key():
+        return missing()
+    return await fetch_pair_comparison(pool_address=pool_address, fee_bps=fee_bps, deposit_usd=deposit_usd)
 
 
 if __name__ == "__main__":
